@@ -1,0 +1,240 @@
+================================================================================
+                    DJANGO TWITTER API - ALL ENDPOINTS
+================================================================================
+
+BASE URL: http://127.0.0.1:8000
+
+================================================================================
+                        AUTHENTICATION ENDPOINTS
+================================================================================
+
+1. POST   /api/token/
+   Description: Obtain JWT access and refresh tokens (Login)
+   Authentication: Not required
+   Request Body:
+   {
+       "username": "your_username",
+       "password": "your_password"
+   }
+   Response: {
+       "access": "jwt_access_token",
+       "refresh": "jwt_refresh_token"
+   }
+
+2. POST   /api/token/refresh/
+   Description: Refresh access token
+   Authentication: Not required
+   Request Body:
+   {
+       "refresh": "your_refresh_token"
+   }
+   Response: {
+       "access": "new_jwt_access_token"
+   }
+
+================================================================================
+                         ACCOUNT ENDPOINTS
+================================================================================
+
+3. POST   /api/account/register/
+   Description: Register a new user
+   Authentication: Not required
+   Request Body:
+   {
+       "username": "newuser",
+       "email": "user@example.com",
+       "password": "securepassword",
+       "password2": "securepassword",
+       "first_name": "John",
+       "last_name": "Doe"
+   }
+   Response: {
+       "message": "User registered successfully",
+       "user": { user data }
+   }
+
+4. GET    /api/account/profile/
+   Description: Get current user's profile
+   Authentication: Required (JWT Token)
+
+5. PUT    /api/account/profile/
+   Description: Update current user's profile (full update)
+   Authentication: Required (JWT Token)
+   Request Body:
+   {
+       "username": "updated_username",
+       "email": "updated@example.com",
+       "first_name": "Updated",
+       "last_name": "Name"
+   }
+
+6. PATCH  /api/account/profile/
+   Description: Partially update current user's profile
+   Authentication: Required (JWT Token)
+   Request Body: (only fields to update)
+   {
+       "first_name": "New Name"
+   }
+
+================================================================================
+                          POST ENDPOINTS
+================================================================================
+
+7. GET    /api/social/posts/
+   Description: List all posts (paginated)
+   Authentication: Required (JWT Token)
+   Query Parameters:
+   - author_id: Filter posts by author ID (optional)
+   - page: Page number for pagination (optional)
+
+8. POST   /api/social/posts/
+   Description: Create a new post
+   Authentication: Required (JWT Token)
+   Request Body:
+   {
+       "content": "This is my post content (max 280 characters)"
+   }
+
+9. GET    /api/social/posts/{id}/
+   Description: Get a specific post by ID
+   Authentication: Required (JWT Token)
+
+10. PUT   /api/social/posts/{id}/
+    Description: Update a post (full update) - Author only
+    Authentication: Required (JWT Token)
+    Request Body:
+    {
+        "content": "Updated post content"
+    }
+
+11. PATCH /api/social/posts/{id}/
+    Description: Partially update a post - Author only
+    Authentication: Required (JWT Token)
+    Request Body:
+    {
+        "content": "Partially updated content"
+    }
+
+12. DELETE /api/social/posts/{id}/
+    Description: Delete a post - Author only
+    Authentication: Required (JWT Token)
+
+13. POST   /api/social/posts/{id}/like/
+    Description: Like a post
+    Authentication: Required (JWT Token)
+
+14. POST   /api/social/posts/{id}/unlike/
+    Description: Unlike a post
+    Authentication: Required (JWT Token)
+
+15. GET    /api/social/posts/feed/
+    Description: Get feed of posts from users you are following
+    Authentication: Required (JWT Token)
+    Query Parameters:
+    - page: Page number for pagination (optional)
+
+================================================================================
+                         FOLLOW ENDPOINTS
+================================================================================
+
+16. GET    /api/social/follows/
+    Description: List all users you are following
+    Authentication: Required (JWT Token)
+    Query Parameters:
+    - page: Page number for pagination (optional)
+
+17. POST   /api/social/follows/follow_user/
+    Description: Follow a user
+    Authentication: Required (JWT Token)
+    Request Body:
+    {
+        "user_id": 1
+    }
+
+18. POST   /api/social/follows/unfollow_user/
+    Description: Unfollow a user
+    Authentication: Required (JWT Token)
+    Request Body:
+    {
+        "user_id": 1
+    }
+
+================================================================================
+                         USER ENDPOINTS
+================================================================================
+
+19. GET    /api/social/users/
+    Description: List all users
+    Authentication: Required (JWT Token)
+    Query Parameters:
+    - page: Page number for pagination (optional)
+
+20. GET    /api/social/users/{id}/
+    Description: Get a specific user's profile
+    Authentication: Required (JWT Token)
+    Response includes: followers_count, following_count, posts_count, is_following
+
+21. GET    /api/social/users/me/
+    Description: Get current user's profile with stats
+    Authentication: Required (JWT Token)
+    Response includes: followers_count, following_count, posts_count
+
+22. GET    /api/social/users/search/?q=search_term
+    Description: Search for users by username, first name, or last name
+    Authentication: Required (JWT Token)
+    Query Parameters:
+    - q: Search query (required)
+
+================================================================================
+                         ADMIN ENDPOINT
+================================================================================
+
+23. GET    /admin/
+    Description: Django admin interface
+    Authentication: Required (Admin credentials)
+
+================================================================================
+                         AUTHENTICATION HEADER
+================================================================================
+
+For all authenticated endpoints, include the JWT token in the Authorization header:
+
+    Authorization: Bearer <your_access_token>
+
+Example:
+    Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc...
+
+================================================================================
+                         RESPONSE FORMAT
+================================================================================
+
+All responses are in JSON format.
+
+Success responses typically return HTTP 200 OK or HTTP 201 Created.
+Error responses return HTTP 400 Bad Request, HTTP 401 Unauthorized, 
+HTTP 404 Not Found, etc.
+
+================================================================================
+                         PAGINATION
+================================================================================
+
+List endpoints are paginated with 20 items per page. Use the 'page' query 
+parameter to navigate through pages.
+
+Example: /api/social/posts/?page=2
+
+================================================================================
+                         NOTES
+================================================================================
+
+- All timestamps are in UTC
+- Posts have a maximum length of 280 characters
+- Users cannot follow themselves
+- Users can only modify or delete their own posts
+- JWT access tokens expire after 1 hour
+- JWT refresh tokens expire after 7 days
+- All authenticated endpoints require a valid JWT token in the Authorization header
+
+================================================================================
+
+
