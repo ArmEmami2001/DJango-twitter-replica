@@ -16,5 +16,6 @@ urlpatterns = [
     # App URLs
     path('api/account/', include('account.urls')),
     path('api/social/', include('social.urls')),
+    path('api/chat/', include('chat.urls')),
 ]
 

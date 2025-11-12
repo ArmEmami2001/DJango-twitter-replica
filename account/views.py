@@ -1,8 +1,11 @@
+import logging
 from rest_framework import status
 from rest_framework.generics import CreateAPIView, RetrieveUpdateAPIView
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from .serializers import UserRegistrationSerializer, UserSerializer
+
+logger = logging.getLogger(__name__)
 
 
 class RegisterView(CreateAPIView):
@@ -13,8 +16,14 @@ class RegisterView(CreateAPIView):
     serializer_class = UserRegistrationSerializer
 
     def create(self, request, *args, **kwargs):
+        logger.info(f"Registration request received: {request.data}")
         serializer = self.get_serializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            logger.error(f"Validation errors: {serializer.errors}")
+            return Response(
+                {'errors': serializer.errors},
+                status=status.HTTP_400_BAD_REQUEST
+            )
         user = serializer.save()
         headers = self.get_success_headers(serializer.data)
         return Response(

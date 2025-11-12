@@ -94,14 +94,23 @@ class PostViewSet(viewsets.ModelViewSet):
         Get feed of posts from users the authenticated user is following.
         """
         # Get all users that the current user is following
-        following_users = Follow.objects.filter(
-            follower=request.user
-        ).values_list('following_id', flat=True)
-        
-        # Get posts from those users
+        following_users = set(
+            Follow.objects.filter(
+                follower=request.user
+            ).values_list('following_id', flat=True)
+        )
+
+        # Always include the user's own posts in the feed
+        following_users.add(request.user.id)
+
         posts = Post.objects.filter(
             author_id__in=following_users
         ).select_related('author').order_by('-created_at')
+
+        # If the user isn't following anyone yet (or there are no posts),
+        # fall back to the global feed of recent posts.
+        if not posts.exists():
+            posts = Post.objects.select_related('author').all().order_by('-created_at')
         
         # Paginate results
         page = self.paginate_queryset(posts)
